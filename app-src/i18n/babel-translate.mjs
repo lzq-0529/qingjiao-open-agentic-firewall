@@ -54,7 +54,11 @@ export default function translateUi({ types: t }) {
         const table = currentTable();
         const english = table[path.node.value];
         if (english === undefined) return;
-        path.replaceWith(t.stringLiteral(english));
+        if (path.parent.type === "JSXAttribute" && /[^\x20-\x7e]/.test(english)) {
+          path.replaceWith(t.jsxExpressionContainer(t.stringLiteral(english)));
+        } else {
+          path.replaceWith(t.stringLiteral(english));
+        }
         path.skip();
       },
       JSXText(path) {

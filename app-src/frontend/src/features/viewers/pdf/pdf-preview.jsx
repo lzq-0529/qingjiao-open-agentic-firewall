@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getDocument, GlobalWorkerOptions, Util } from "pdfjs-dist/legacy/build/pdf.mjs";
 import workerSrc from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { appliedItems, compactQuery, pairAcrossHaystacks, pairAppliedAcrossHaystacks } from "../../review/entity-ranges";
+import { REGION_TEXT_LABELS } from "../../workbench/workbench-config";
 
 if (typeof ReadableStream !== "undefined" && !ReadableStream.prototype[Symbol.asyncIterator]) {
   const readableStreamAsyncIterator = function ({ preventCancel = false } = {}) {
@@ -786,8 +787,10 @@ function PdfPage({
               height: (live.y1 - live.y0) * page.height,
             };
             const editable = Boolean(onUpdateRegion);
+            const rawRegionLabel = String(region.recognized_text || "").trim();
             const regionLabel =
-              region.recognized_text
+              REGION_TEXT_LABELS[rawRegionLabel]
+              || rawRegionLabel
               || (region.source === "manual-region" ? "人工框选" : "印章");
             const effectiveRegionMode = liveRedactionMode || (mode === "redacted" ? regionMaskMode : "");
             const isLightRegionMask = Boolean(
