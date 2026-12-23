@@ -1,21 +1,42 @@
 import React, { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  Bot,
+  Check,
+  CheckCircle2,
+  Code2,
+  Copy,
+  CreditCard,
+  Download,
+  FileJson,
+  FileText,
+  Fingerprint,
+  Globe,
+  Link2,
+  Lock,
+  Network,
+  Scale,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import "./open-agentic-tab.css";
 
+const TEST_CASES = [
+  { id: "hipaa", label: "HIPAA Oncology", tag: "PHI", Icon: FileText },
+  { id: "legal", label: "Legal FRCP 5.2", tag: "Legal", Icon: Scale },
+  { id: "finance", label: "PCI 3.3.1 + Keys", tag: "PCI", Icon: CreditCard },
+];
+
 /**
- * Minimal Open Agentic Web adapter tab mounted alongside the unmodified
- * QingJiao Redact 3-pane workspace (Redact | Chat | Settings | Open Agentic).
- *
- * Hosts Cognizant's official browser runtime (#agent-app), discovery artifacts,
- * cross-origin Action Bridge info, drop-in <qingjiao-shield-badge>, and a zero-key
- * browser-local AES-256-GCM Vault & SHA-256 Audit Ledger verifier.
+ * Quiet, icon-first Open Agentic Web workspace tab matching QingJiao Redact's
+ * native visual system (soft white cards, minimal chrome, lucide icons, zero prose).
  */
 export function OpenAgenticTab() {
+  const [view, setView] = useState("assistant"); // "assistant" | "vault"
   const [vaultState, setVaultState] = useState(null);
   const [auditState, setAuditState] = useState(null);
-  const [statusMsg, setStatusMsg] = useState(
-    "Open Agentic Web browser layer active alongside your live QingJiao Redact workspace."
-  );
-  const [activeCase, setActiveCase] = useState("finance");
+  const [activeCase, setActiveCase] = useState("hipaa");
+  const [copied, setCopied] = useState(false);
 
   const getApi = () => (typeof window !== "undefined" ? window.__qingjiaoFirewall : null);
 
@@ -23,12 +44,11 @@ export function OpenAgenticTab() {
     const api = getApi();
     if (!api) return;
     try {
-      const s = await api.getState();
-      const a = await api.inspectAuditChain();
+      const [s, a] = await Promise.all([api.getState(), api.inspectAuditChain()]);
       setVaultState(s);
       setAuditState(a);
     } catch {
-      /* ignore before site.js loads */
+      /* ignore before site.js mounts */
     }
   };
 
@@ -42,46 +62,40 @@ export function OpenAgenticTab() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleLoadAndRedact = async (caseId) => {
+  const handleRunCase = async (caseId) => {
     const api = getApi();
     if (!api) return;
     setActiveCase(caseId);
     api.loadDemoCase(caseId);
-    const res = await api.redactDocument({ profile: caseId === "finance" ? "finance" : caseId, mode: "TOK" });
-    if (res?.ok) {
-      setStatusMsg(
-        `Zero-Egress browser scan (${res.elapsedMs}ms): ${res.totalFindings} entities found, ${res.vaultedTokenCount} vaulted in AES-256-GCM, ${res.purgedCount} permanently purged per PCI DSS 3.3.1.`
-      );
-    }
+    await api.redactDocument({ profile: caseId === "finance" ? "finance" : caseId, mode: "TOK" });
+    await syncState();
+    setView("vault");
+  };
+
+  const handleVerify = async () => {
+    const api = getApi();
+    if (!api) return;
+    setAuditState(await api.inspectAuditChain());
+    setView("vault");
+  };
+
+  const handleTamper = async () => {
+    const api = getApi();
+    if (!api) return;
+    api.store.simulateOneByteTamper();
+    setAuditState(await api.inspectAuditChain());
+    setView("vault");
+  };
+
+  const handlePurge = async () => {
+    const api = getApi();
+    if (!api) return;
+    const s = await api.getState();
+    await api.purgeSessionVault({ expectedVersion: s.version });
     await syncState();
   };
 
-  const handleTamperTest = async () => {
-    const api = getApi();
-    if (!api) return;
-    const res = api.store.simulateOneByteTamper();
-    if (!res?.ok) {
-      setStatusMsg(res?.reason || "Run a scan first.");
-      return;
-    }
-    const audit = await api.inspectAuditChain();
-    setAuditState(audit);
-    setStatusMsg(`1-byte tamper injected into ${res.tamperedBlockId} — SHA-256 chain verifier caught it immediately!`);
-  };
-
-  const handleVerifyChain = async () => {
-    const api = getApi();
-    if (!api) return;
-    const audit = await api.inspectAuditChain();
-    setAuditState(audit);
-    setStatusMsg(
-      audit.chainValid
-        ? `SHA-256 audit ledger intact across ${audit.checkedCount} blocks (Head: ${audit.headHash.slice(0, 16)}…).`
-        : `INTEGRITY FAILURE: ${audit.reason}`
-    );
-  };
-
-  const handleExportReceipt = () => {
+  const handleExport = () => {
     const api = getApi();
     if (!api) return;
     const payload = JSON.stringify(api.store.exportReceiptJson(), null, 2);
@@ -89,56 +103,163 @@ export function OpenAgenticTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `qingjiao-oaw-receipt-${Date.now()}.json`;
+    a.download = `qingjiao-audit-receipt-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="oaw-shell">
-      <div className="oaw-container">
-        <div className="oaw-header-card">
-          <div className="oaw-header-top">
-            <div>
-              <div className="oaw-pills">
-                <span className="oaw-pill oaw-pill-green">Open Agentic Web MVP Spec</span>
-                <span className="oaw-pill">Web Crypto AES-256-GCM Vault</span>
-                <span className="oaw-pill oaw-pill-red">PCI DSS v4.0 §3.3.1 Auto-Purge</span>
-                <span className="oaw-pill oaw-pill-blue">Peer Bridge (callerOrigins: *)</span>
-              </div>
-              <h1>QingJiao Redact — Open Agentic Web Firewall</h1>
-              <p className="oaw-lead">
-                The full production <strong>QingJiao Redact</strong> workspace (in the <em>Redact</em> tab) exposed as a spec-conformant, peer-callable Open Agentic Website. Raw PII/PHI/PCI stays in browser RAM &amp; AES-256-GCM vault while BYOK agents (Otari, OpenRouter, Gemini, OpenAI) and peer sites work exclusively on sanitized tokens.
-              </p>
-            </div>
-            <div className="oaw-badge-slot">
-              <qingjiao-shield-badge target="."></qingjiao-shield-badge>
-            </div>
-          </div>
+  const handleCopy = async () => {
+    const text = vaultState?.lastRedaction?.redactedText;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* ignore clipboard error */
+    }
+  };
 
-          <div className="oaw-discovery-row">
-            <a href="/agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
-            <a href="/qingjiao_privacy_firewall.network.json" target="_blank" rel="noopener">.network.json</a>
-            <a href="/.well-known/nsdeploy.json" target="_blank" rel="noopener">.well-known/nsdeploy.json</a>
-            <a href="/.well-known/agent-card.json" target="_blank" rel="noopener">A2A agent-card.json</a>
-            <a href="/bridge/action-bridge.html" target="_blank" rel="noopener">Action Bridge</a>
-            <a href="https://montbaga.github.io/agent-customs/" target="_blank" rel="noopener">Linked Peer: Agent Customs ↗</a>
-            <a href="https://github.com/lzq-0529/qingjiao-open-agentic-firewall" target="_blank" rel="noopener">MIT Source ↗</a>
+  const chainOk = !auditState || auditState.chainValid;
+  const blockCount = auditState?.checkedCount ?? 0;
+  const vaultedCount = vaultState?.vaultStatus?.tokenCount ?? 0;
+  const purgedCount = vaultState?.lastRedaction?.purgedCount ?? 0;
+  const fp = vaultState?.vaultStatus?.fingerprint || "—";
+
+  return (
+    <div className="oaw-workspace">
+      {/* Left Quiet Sidebar (matches Files sidebar in Redact) */}
+      <aside className="oaw-rail">
+        <div className="oaw-rail-section">
+          <div className="oaw-rail-title">Samples</div>
+          <div className="oaw-list">
+            {TEST_CASES.map(({ id, label, tag, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`oaw-item ${activeCase === id ? "is-selected" : ""}`}
+                onClick={() => void handleRunCase(id)}
+              >
+                <Icon size={15} />
+                <span className="oaw-item-label">{label}</span>
+                <span className="oaw-tag">{tag}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Official Open Agentic Web Browser Runtime Mount */}
-        <section id="assistant" className="oaw-card assistant" aria-labelledby="assistant-heading">
-          <div className="oaw-section-head">
-            <div>
-              <h2 id="assistant-heading">Open Agentic Multi-Agent Assistant (Browser Runtime)</h2>
-              <p className="oaw-sub">
-                Powered by <code>privacy_firewall_assistant</code> + <code>compliance_auditor</code> + live peer <strong>Agent Customs</strong>. Irreversible AES-256-GCM re-hydration and vault shredding always require explicit human confirmation.
-              </p>
+        <div className="oaw-rail-section">
+          <div className="oaw-rail-head">
+            <span className="oaw-rail-title">Vault &amp; Audit</span>
+            <div className="oaw-icon-group">
+              <button type="button" className="oaw-icon-btn" title="Verify SHA-256 chain" onClick={() => void handleVerify()}>
+                <CheckCircle2 size={14} />
+              </button>
+              <button type="button" className="oaw-icon-btn" title="Simulate 1-byte tamper" onClick={() => void handleTamper()}>
+                <AlertTriangle size={14} />
+              </button>
+              <button type="button" className="oaw-icon-btn" title="Export JSON receipt" onClick={handleExport}>
+                <Download size={14} />
+              </button>
+              <button type="button" className="oaw-icon-btn" title="Shred session vault" onClick={() => void handlePurge()}>
+                <Trash2 size={14} />
+              </button>
             </div>
           </div>
-          <p id="assistant-status" className="oaw-status" role="status">
-            Connecting Open Agentic Web runtime…
+
+          <div className="oaw-stat-list">
+            <div className="oaw-stat-row">
+              <Lock size={14} />
+              <span>AES-256-GCM</span>
+              <code className="oaw-stat-val">{vaultedCount} tokens</code>
+            </div>
+            <div className="oaw-stat-row">
+              <ShieldCheck size={14} />
+              <span>PCI 3.3.1</span>
+              <code className="oaw-stat-val">{purgedCount} purged</code>
+            </div>
+            <div className="oaw-stat-row">
+              <Fingerprint size={14} />
+              <span>SHA-256</span>
+              <span className={`oaw-dot-pill ${chainOk ? "is-ok" : "is-bad"}`}>
+                {chainOk ? `${blockCount} verified` : "Tampered"}
+              </span>
+            </div>
+            <div className="oaw-stat-row">
+              <Globe size={14} />
+              <span>Peer</span>
+              <a
+                className="oaw-peer-link"
+                href="https://montbaga.github.io/agent-customs/"
+                target="_blank"
+                rel="noopener"
+              >
+                Agent Customs ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="oaw-rail-footer">
+          <a className="oaw-icon-btn" href="/agent-manifest.json" target="_blank" rel="noopener" title="agent-manifest.json">
+            <FileJson size={15} />
+          </a>
+          <a className="oaw-icon-btn" href="/qingjiao_privacy_firewall.network.json" target="_blank" rel="noopener" title="Network spec (.network.json)">
+            <Network size={15} />
+          </a>
+          <a className="oaw-icon-btn" href="/bridge/action-bridge.html" target="_blank" rel="noopener" title="Cross-origin Action Bridge">
+            <Link2 size={15} />
+          </a>
+          <a className="oaw-icon-btn" href="https://github.com/lzq-0529/qingjiao-open-agentic-firewall" target="_blank" rel="noopener" title="MIT Source on GitHub">
+            <Code2 size={15} />
+          </a>
+          <span className="oaw-fp" title="Vault SHA-256 fingerprint">{fp}</span>
+        </div>
+      </aside>
+
+      {/* Right Main Surface (matches center document pane in Redact) */}
+      <section className="oaw-main">
+        <div className="oaw-toolbar">
+          <div className="oaw-seg" role="tablist" aria-label="Open Agentic view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === "assistant"}
+              className={view === "assistant" ? "is-active" : ""}
+              onClick={() => setView("assistant")}
+            >
+              <Bot size={14} />
+              <span>Assistant</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === "vault"}
+              className={view === "vault" ? "is-active" : ""}
+              onClick={() => setView("vault")}
+            >
+              <Lock size={14} />
+              <span>Vault</span>
+            </button>
+          </div>
+
+          <div className="oaw-toolbar-right">
+            <span className="oaw-quiet-pill" title="Cross-origin bridge ready (callerOrigins: *)">
+              <i className="oaw-live-dot" />
+              Bridge · 8 actions
+            </span>
+            {view === "vault" && vaultState?.lastRedaction && (
+              <button type="button" className="oaw-icon-btn" title="Copy sanitized output" onClick={() => void handleCopy()}>
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Keep #agent-app mounted at all times so site.js runtime stays connected */}
+        <div className={`oaw-pane ${view === "assistant" ? "is-visible" : "is-hidden"}`}>
+          <p id="assistant-status" className="sr-only" role="status">
+            Connecting…
           </p>
           <div id="agent-app">
             <div data-ns-slot="header"></div>
@@ -148,99 +269,45 @@ export function OpenAgenticTab() {
             </div>
             <div data-ns-slot="settings"></div>
           </div>
-        </section>
+        </div>
 
-        {/* Zero-Key Quick Cryptographic Vault & SHA-256 Audit Verifier */}
-        <section className="oaw-card" aria-labelledby="vault-verify-heading">
-          <div className="oaw-section-head">
-            <div>
-              <h2 id="vault-verify-heading">Zero-Key Browser Vault &amp; SHA-256 Tamper-Evident Audit Ledger</h2>
-              <p className="oaw-sub">{statusMsg}</p>
+        <div className={`oaw-pane oaw-vault-pane ${view === "vault" ? "is-visible" : "is-hidden"}`}>
+          <div className="oaw-vault-col">
+            <div className="oaw-col-head">
+              <span>Sanitized Output</span>
+              <span className="oaw-mono">
+                {vaultState?.lastRedaction
+                  ? `${vaultState.lastRedaction.elapsedMs}ms · Risk ${vaultState.lastRedaction.riskScore}/100`
+                  : "—"}
+              </span>
             </div>
-            <div className="oaw-btn-row">
-              <button
-                type="button"
-                className={`oaw-btn ${activeCase === "hipaa" ? "is-active" : ""}`}
-                onClick={() => void handleLoadAndRedact("hipaa")}
-              >
-                Test HIPAA PHI
-              </button>
-              <button
-                type="button"
-                className={`oaw-btn ${activeCase === "legal" ? "is-active" : ""}`}
-                onClick={() => void handleLoadAndRedact("legal")}
-              >
-                Test Legal FRCP 5.2
-              </button>
-              <button
-                type="button"
-                className={`oaw-btn ${activeCase === "finance" ? "is-active" : ""}`}
-                onClick={() => void handleLoadAndRedact("finance")}
-              >
-                Test PCI 3.3.1 + Secrets
-              </button>
-              <button type="button" className="oaw-btn" onClick={() => void handleVerifyChain()}>
-                Verify SHA-256 Chain
-              </button>
-              <button type="button" className="oaw-btn" onClick={() => void handleTamperTest()}>
-                Simulate 1-Byte Tamper
-              </button>
-              <button type="button" className="oaw-btn" onClick={handleExportReceipt}>
-                Export JSON Receipt
-              </button>
-            </div>
+            <pre className="oaw-pre">
+              {vaultState?.lastRedaction?.redactedText || "Select a sample on the left."}
+            </pre>
           </div>
 
-          <div className="oaw-grid-2">
-            <div className="oaw-box">
-              <div className="oaw-box-head">
-                <strong>LLM-Safe Sanitized Output (0 Raw PII Egress)</strong>
-                <span className="oaw-mono">
-                  {vaultState?.lastRedaction
-                    ? `${vaultState.lastRedaction.elapsedMs}ms · Risk ${vaultState.lastRedaction.riskScore}/100 · ${vaultState.lastRedaction.purgedCount} PCI purged`
-                    : "Click a test button above"}
-                </span>
-              </div>
-              <pre className="oaw-pre">
-                {vaultState?.lastRedaction?.redactedText ||
-                  "Click Test HIPAA PHI, Legal FRCP 5.2, or PCI 3.3.1 + Secrets above to seal an AES-256-GCM vault locally in browser RAM."}
-              </pre>
+          <div className="oaw-vault-col">
+            <div className="oaw-col-head">
+              <span>Audit Chain</span>
+              <span className={`oaw-dot-pill ${chainOk ? "is-ok" : "is-bad"}`}>
+                {chainOk ? `Verified · ${blockCount}` : `Tampered · #${(auditState?.brokenIndex ?? 0) + 1}`}
+              </span>
             </div>
-
-            <div className="oaw-box">
-              <div className="oaw-box-head">
-                <strong>SHA-256 Audit Ledger &amp; AES-256-GCM Vault Metadata</strong>
-                <span className={`oaw-pill ${auditState && !auditState.chainValid ? "oaw-pill-red" : "oaw-pill-green"}`}>
-                  {auditState
-                    ? auditState.chainValid
-                      ? `VERIFIED · ${auditState.checkedCount} BLOCKS`
-                      : `TAMPER DETECTED · BLOCK #${auditState.brokenIndex + 1}`
-                    : "GENESIS"}
-                </span>
-              </div>
-              <div className="oaw-kv">
-                <span>Vault Fingerprint:</span>
-                <code>{vaultState?.vaultStatus?.fingerprint || "—"}</code>
-                <span>Vaulted Tokens:</span>
-                <code>{vaultState?.vaultStatus?.tokenCount ?? 0} (AES-256-GCM / HKDF-SHA256)</code>
-                <span>Shared Bridge Actions:</span>
-                <code>get_firewall_state, sanitize_payload, verify_audit_receipt</code>
-              </div>
-              <div className="oaw-audit-blocks">
-                {(auditState?.entries || []).slice(-4).reverse().map((e) => (
-                  <div key={e.id} className="oaw-audit-row">
-                    <div>
-                      <strong>{e.id}</strong> · {e.action}
-                    </div>
-                    <div className="oaw-mono">sha256:{e.hash}…</div>
-                    <div className="oaw-sub">{e.summary}</div>
+            <div className="oaw-audit-list">
+              {(auditState?.entries || []).slice(-6).reverse().map((e) => (
+                <div key={e.id} className="oaw-audit-item">
+                  <div className="oaw-audit-top">
+                    <strong>{e.id}</strong>
+                    <span>{e.action}</span>
+                    <code>{e.hash.slice(0, 10)}</code>
                   </div>
-                ))}
-              </div>
+                  <div className="oaw-audit-sub">{e.summary}</div>
+                </div>
+              ))}
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
