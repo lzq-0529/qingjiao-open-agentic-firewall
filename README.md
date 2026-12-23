@@ -4,13 +4,12 @@
 **Network URL:** `https://agentic.qingjiaolab.com/qingjiao_privacy_firewall`  
 **Built for:** [The Open Agentic Web Challenge](https://worldwideagenticweb.org/) (Cognizant AI Lab · MIT Media Lab NANDA · Mozilla Otari)
 
-## Why This Exists
+## Architecture: Real Production Workspace + Minimal Open Agentic Web Layer
 
-Open Agentic Websites execute directly in the visitor's browser and send chat messages plus tool results to the visitor's chosen LLM provider (Mozilla Otari, OpenRouter, Gemini, OpenAI, or Anthropic). In healthcare, legal, financial, and DevSecOps workflows, sending raw SSNs, MRNs, credit card PANs, CVVs, or API keys to an external LLM violates HIPAA, FRCP 5.2, PCI DSS v4.0, and OWASP LLM02.
+This repository preserves our production **QingJiao Redact** three-pane React 19 + PDF.js web workspace (`app-src/frontend/`) intact on `/redact`, `/chat`, and `/settings`, and adds a minimal, surgical **Open Agentic** tab (`/agentic`) implementing the full Open Agentic Web MVP specification:
 
-**QingJiao Privacy Firewall** solves this natively in the browser as a 100% static, MIT-licensed Open Agentic Website:
-
-- **Zero-Key Deterministic Workbench + Optional BYOK Multi-Agent Runtime:** Works immediately in any browser with zero API key required, and embeds the official Open Agentic Web browser runtime (`runtime/`) with a 2-agent Neuro SAN network (`privacy_firewall_assistant` + `compliance_auditor`).
+- **Production 3-Pane Workspace (`/redact`):** Full document upload (TXT, PDF, DOCX, XLSX, images), inline color-coded entity review (`Original | Redacted`), grouped Findings inspector (Search, Blocklist, Allowlist, Undo/Redo), and lossless document restoration.
+- **Open Agentic Multi-Agent Runtime (`/agentic`):** Embeds the official unmodified Open Agentic Web browser runtime (`runtime/`) with a 2-agent Neuro SAN network (`privacy_firewall_assistant` + `compliance_auditor`), 8 `website_*` tools, BYOK provider support (Mozilla Otari US/EU, OpenRouter, Google AI Studio, OpenAI, Anthropic), and a Zero-Key Browser Vault & SHA-256 Audit Ledger verifier.
 - **12 Mathematical Checksum Validators (Zero Server Egress):** Luhn PAN, ISO 7064 MOD 97-10 IBAN, US ABA Routing, US SSN, UK NHS Mod-11, US Healthcare NPI, ISO 3779 VIN, German Steuer-ID, French NIR, Spanish DNI/NIE, Dutch BSN, and Portuguese NIF, plus HIPAA 18 Safe Harbor identifiers and OWASP LLM02 secrets.
 - **PCI DSS v4.0 §3.3.1 Non-Vaultable SAD Purge:** CVV/CVC and PIN codes are irreversibly destroyed (`[PURGED_CARD_CVV_PCI_3.3.1]`) and are **never** written into the reversible vault or sent to any LLM.
 - **Browser-Local Web Crypto AES-256-GCM + HKDF-SHA256 Vault:** Reversible tokens (`{{PATIENT_NAME_0001}}`, `{{MEDICAL_RECORD_NO_0001}}`) are encrypted per document with authenticated AAD binding in browser RAM. Local re-hydration and vault shredding are marked `irreversible` and gated by dedicated human-in-the-loop confirmation dialogs; restored plaintext is rendered only in the browser DOM and never returned to the LLM.
