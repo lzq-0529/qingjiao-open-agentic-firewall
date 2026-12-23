@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, user-scalable=yes" />
+    <title>QingJiao Redact</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="root">
+      <div style="min-height:100vh;display:grid;place-items:center;background:#0d0f12;color:#ececec;font-family:sans-serif">
+        Opening workspace…
+      </div>
+    </div>
+    <script>
+      ["/badge.js", "/site.js"].forEach(function (src) {
+        var el = document.createElement("script");
+        el.type = "module";
+        el.src = src;
+        document.head.appendChild(el);
+      });
+    </script>
+    <script type="module" src="/src/app/main.jsx"></script>
+  </body>
+</html>

@@ -28,7 +28,29 @@ export class AssistantMount {
     },
   };
 
+  static waitForMount(selector, timeoutMs = 15000) {
+    const existing = document.querySelector(selector);
+    if (existing) return Promise.resolve(existing);
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const timer = setInterval(() => {
+        const el = document.querySelector(selector);
+        if (el) {
+          clearInterval(timer);
+          resolve(el);
+        } else if (Date.now() - start >= timeoutMs) {
+          clearInterval(timer);
+          resolve(null);
+        }
+      }, 100);
+    });
+  }
+
   static async start() {
+    const mountEl = await AssistantMount.waitForMount('#agent-app', 15000);
+    if (!mountEl) {
+      return null;
+    }
     const status = document.querySelector('#assistant-status');
     const siteBase = new URL('./', import.meta.url).href;
     try {

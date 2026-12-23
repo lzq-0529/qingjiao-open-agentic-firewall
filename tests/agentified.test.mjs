@@ -20,10 +20,9 @@ const NETWORK_NAME = 'qingjiao_privacy_firewall';
 const BASE = 'https://agentic.qingjiaolab.com';
 const CALL_BUDGET = 16000;
 
-globalThis.document = StubDocument.fromHtml(
-  await readFile(new URL('../index.html', import.meta.url), 'utf8'),
-  `${BASE}/`,
-);
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+assert.ok(html.includes('/site.js'), 'index.html must mount Open Agentic Web site.js');
+globalThis.document = new StubDocument(null, new Set(), `${BASE}/`);
 globalThis.Option = StubOption;
 
 const { App } = await import('../script.js');

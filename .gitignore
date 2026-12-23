@@ -1,0 +1,4 @@
+node_modules/
+app-src/frontend/node_modules/
+app-src/frontend/dist/
+.DS_Store

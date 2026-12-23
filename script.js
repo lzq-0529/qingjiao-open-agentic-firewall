@@ -54,12 +54,12 @@ function renderHighlightedNodes(container, text) {
 class FirewallPage {
   constructor() {
     this.store = new FirewallStore();
-    this.store.subscribe(() => {
-      this.render();
-    });
-    this.bindDom();
-    this.render();
     if (typeof window !== 'undefined') {
+      this.store.subscribe(() => {
+        this.render();
+      });
+      this.bindDom();
+      this.render();
       void this.redactDocument({ profile: 'hipaa', mode: 'TOK' });
     }
   }
@@ -188,6 +188,7 @@ class FirewallPage {
   }
 
   setStatus(message, isWarn = false) {
+    if (typeof window === 'undefined') return;
     const el = document.querySelector('#workbench-status');
     if (!el) return;
     el.textContent = message;
@@ -330,6 +331,7 @@ class FirewallPage {
   }
 
   renderChainStatus(audit) {
+    if (typeof window === 'undefined') return;
     const badge = document.querySelector('#chain-badge');
     const status = document.querySelector('#chain-status');
     if (badge) {
@@ -506,6 +508,10 @@ class FirewallPage {
 
 export class App {
   static page = new FirewallPage();
+}
+
+if (typeof window !== 'undefined') {
+  window.__qingjiaoFirewall = App.page;
 }
 
 export { escapeHtml };

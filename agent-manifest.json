@@ -45,7 +45,7 @@
     "reason": "This is a static zero-egress browser bundle; peer websites interact via the CORS-enabled action bridge."
   },
   "theme": {
-    "primary": "#0f172a"
+    "primary": "#1a73e8"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
