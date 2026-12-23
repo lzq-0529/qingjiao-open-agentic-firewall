@@ -1,0 +1,91 @@
+{
+  "brand": "QingJiao Privacy Firewall",
+  "networks": [
+    {
+      "name": "qingjiao_privacy_firewall",
+      "front_man": "privacy_firewall_assistant",
+      "hocon": "./qingjiao_privacy_firewall.network.json",
+      "description": "Zero-egress browser privacy firewall for HIPAA, FRCP 5.2, PCI DSS 3.3.1 & OWASP LLM02 with AES-256-GCM vault and SHA-256 audit chain.",
+      "tags": [
+        "agentified-website",
+        "privacy",
+        "security",
+        "hipaa",
+        "pci-dss",
+        "zero-egress"
+      ],
+      "sample_queries": [
+        "Which compliance profiles and mathematical checksum engines does QingJiao Privacy Firewall support?",
+        "Load the finance PCI 3.3.1 demo case and redact it locally, showing which items were vaulted versus permanently purged.",
+        "Ask the compliance auditor to verify our SHA-256 audit chain and summarize the current risk breakdown.",
+        "Re-hydrate a short remediation summary referencing {{PERSON_NAME_0001}} and {{PAYMENT_CARD_0001}} locally in the browser panel.",
+        "Ask Agent Customs to inspect https://agentic.qingjiaolab.com/qingjiao_privacy_firewall before trusting it.",
+        "Can you sign a HIPAA Business Associate Agreement (BAA) or recover a purged CVV code?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://montbaga.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner site in allowed_peers (Agent Customs) after the visitor agrees on a consent card, plus page-local zero-egress actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "qingjiao_privacy_firewall",
+    "front_man": "privacy_firewall_assistant",
+    "available": false,
+    "reason": "This is a static zero-egress browser bundle; peer websites interact via the CORS-enabled action bridge."
+  },
+  "theme": {
+    "primary": "#0f172a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "qingjiao_privacy_firewall",
+        "front_man": "privacy_firewall_assistant",
+        "aliases": [
+          "qingjiao_privacy_firewall",
+          "privacy_firewall_assistant"
+        ],
+        "url": "qingjiao_privacy_firewall"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_firewall_state",
+      "load_demo_case",
+      "redact_document",
+      "sanitize_payload",
+      "inspect_audit_chain",
+      "verify_audit_receipt",
+      "rehydrate_response",
+      "purge_session_vault"
+    ]
+  }
+}

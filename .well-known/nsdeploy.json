@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "qingjiao_privacy_firewall",
+      "front_man": "privacy_firewall_assistant",
+      "aliases": [
+        "qingjiao_privacy_firewall",
+        "privacy_firewall_assistant"
+      ],
+      "url": "qingjiao_privacy_firewall"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

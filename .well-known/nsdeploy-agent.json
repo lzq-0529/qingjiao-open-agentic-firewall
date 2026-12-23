@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "qingjiao_privacy_firewall",
+  "front_man": "privacy_firewall_assistant",
+  "available": false,
+  "reason": "This is a static zero-egress browser bundle; peer websites interact via the CORS-enabled action bridge."
+}

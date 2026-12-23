@@ -1,0 +1,44 @@
+{
+  "name": "QingJiao Privacy Firewall",
+  "description": "100% browser-native Zero-Egress PII, HIPAA PHI, FRCP 5.2 Legal, PCI DSS v4.0 §3.3.1, and OWASP LLM02 Privacy Firewall with Web Crypto AES-256-GCM reversible vault, SHA-256 tamper-evident audit chain, and cross-origin Open Agentic Web action bridge.",
+  "url": "https://agentic.qingjiaolab.com/",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "QingJiao Lab",
+    "url": "https://global.qingjiaolab.com/"
+  },
+  "documentationUrl": "https://github.com/lzq-0529/qingjiao-open-agentic-firewall",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "sanitize_payload",
+      "name": "Zero-Egress Pre-LLM Payload Sanitization",
+      "description": "Deterministically detects and redacts HIPAA 18 Safe Harbor identifiers, FRCP 5.2 legal records, PCI DSS cards/IBAN/ABA, and OWASP LLM02 secrets across 12 checksum validators, with non-vaultable PCI 3.3.1 hard purge on CVV/PIN.",
+      "tags": ["privacy", "hipaa", "pci-dss", "frcp-5.2", "redaction", "zero-egress"]
+    },
+    {
+      "id": "verify_audit_receipt",
+      "name": "SHA-256 Hash-Chained Compliance Receipt Verification",
+      "description": "Cryptographically verifies every block of a QingJiao compliance audit ledger and flags 1-byte tampering.",
+      "tags": ["audit", "sha-256", "integrity", "compliance"]
+    },
+    {
+      "id": "get_firewall_state",
+      "name": "Compliance Profile & Checksum Engine Catalog",
+      "description": "Returns the 5 regulated compliance profiles, 3 output modes, and 12 mathematical checksum validators.",
+      "tags": ["catalog", "compliance", "open-agentic-web"]
+    }
+  ],
+  "openAgenticWeb": {
+    "manifest": "https://agentic.qingjiaolab.com/agent-manifest.json",
+    "networkUrl": "https://agentic.qingjiaolab.com/qingjiao_privacy_firewall",
+    "bridge": "https://agentic.qingjiaolab.com/bridge/action-bridge.html",
+    "callerOrigins": ["*"]
+  }
+}
