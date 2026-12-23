@@ -2,7 +2,9 @@
 
 **Live Open Agentic Website:** https://agentic.qingjiaolab.com/  
 **Network URL:** `https://agentic.qingjiaolab.com/qingjiao_privacy_firewall`  
-**Built for:** [The Open Agentic Web Challenge](https://worldwideagenticweb.org/) (Cognizant AI Lab · MIT Media Lab NANDA · Mozilla Otari)
+**Demo Video (< 2 min, Public):** https://youtu.be/NWDWXCGPGfA  
+**Devpost Submission:** https://devpost.com/software/qingjiao-redact-open-agentic-privacy-firewall  
+**Built for:** [The Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) (Cognizant AI Lab · MIT Media Lab NANDA · Mozilla Otari · AWS)
 
 ## Architecture: Real Production Workspace + Minimal Open Agentic Web Layer
 
