@@ -59,6 +59,9 @@ class FirewallPage {
     });
     this.bindDom();
     this.render();
+    if (typeof window !== 'undefined') {
+      void this.redactDocument({ profile: 'hipaa', mode: 'TOK' });
+    }
   }
 
   profileIds() {

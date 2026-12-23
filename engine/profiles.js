@@ -42,7 +42,7 @@ export const COMPLIANCE_PROFILES = {
     description:
       'Checksum-verified PAN (Luhn), IBAN (ISO 7064), ABA routing, bank accounts, and SWIFT. Automatically purges CVV/PIN irreversibly per PCI DSS 3.3.1 (never stored in Vault).',
     defaultOutputMode: 'TOK',
-    categories: ['FINANCE_PCI', 'NATIONAL_ID', 'CREDENTIAL_SECRET'],
+    categories: ['FINANCE_PCI', 'LEGAL_PII', 'NATIONAL_ID', 'CREDENTIAL_SECRET'],
   },
   devsecops: {
     id: 'devsecops',
